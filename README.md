@@ -66,3 +66,7 @@ Use **Restore All Live Changes** before detaching when possible. Exiting Warcraf
 ## Multiplayer
 
 Do not treat these runtime unit changes as multiplayer-safe. They can change simulation data and require identical state on every peer. This project is not marked `M`.
+
+## Card catalog update
+
+The earlier reference table has been withdrawn. The replacement contains 120 descriptor entries and 369 distinct button record addresses read from the installed Remastered 1.0.2.2818 executable, with independently assigned display names. Older versions contained historical source-derived labels. Live behavior on other builds requires separate validation.

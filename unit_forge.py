@@ -91,23 +91,23 @@ CUSTOM_STRING_BASE = 36
 CUSTOM_STRING_MULTI_BASE = 500
 PRODUCER_OPTIONS = {
     -1: {"name": "No producer (native test / trigger only)", "card_array": "", "train_row": 0},
-    60: {"name": "Human Barracks", "card_array": "sgHBarracksCard", "train_row": 1},
-    61: {"name": "Orc Barracks", "card_array": "sgOBarracksCard", "train_row": 1},
+    60: {"name": "Human Barracks", "card_array": "HumanBarracks", "train_row": 1},
+    61: {"name": "Orc Barracks", "card_array": "OrcBarracks", "train_row": 1},
 }
 CARD_SOURCE_DEFAULT = 8
 HUMAN_BARRACKS_CARD_ID = 60
 BARRACKS_REQUIREMENT_ROWS = {
     # (card array, row).  The proof option uses the Archer card's verified
     # bf_always callback so the new producer button cannot be hidden by tech.
-    "Always visible (proof)": ("sgHArcherCard", 0),
-    "Human Archer availability": ("sgHBarracksCard", 1),
-    "Human Ranger availability": ("sgHBarracksCard", 2),
-    "Human Knight availability": ("sgHBarracksCard", 4),
-    "Human Paladin availability": ("sgHBarracksCard", 5),
-    "Orc Axethrower availability": ("sgOBarracksCard", 1),
-    "Orc Berserker availability": ("sgOBarracksCard", 2),
-    "Orc Ogre availability": ("sgOBarracksCard", 4),
-    "Orc Ogre Mage availability": ("sgOBarracksCard", 5),
+    "Always visible (proof)": ("Archer", 0),
+    "Human Archer availability": ("HumanBarracks", 1),
+    "Human Ranger availability": ("HumanBarracks", 2),
+    "Human Knight availability": ("HumanBarracks", 4),
+    "Human Paladin availability": ("HumanBarracks", 5),
+    "Orc Axethrower availability": ("OrcBarracks", 1),
+    "Orc Berserker availability": ("OrcBarracks", 2),
+    "Orc Ogre availability": ("OrcBarracks", 4),
+    "Orc Ogre Mage availability": ("OrcBarracks", 5),
 }
 
 TYPE_LIMITS = {

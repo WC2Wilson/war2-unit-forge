@@ -105,69 +105,7 @@ WRITABLE_PAGE_FLAGS = {
 }
 
 
-FRIENDLY_NAMES = {
-    "sgHDwarvesCard": "Dwarven Demolition Squad",
-    "sgOGoblinsCard": "Goblin Sappers",
-    "sgHGruntCard": "Footman / Ballista",
-    "sgOGruntCard": "Grunt / Catapult",
-    "sgHBallistaCard": "Ballista / Footman",
-    "sgOBallistaCard": "Catapult / Grunt",
-    "sgHAtkPeonCard": "Attack-only Peasant",
-    "sgOAtkPeonCard": "Attack-only Peon",
-    "sgHArcherCard": "Archer / Ranger",
-    "sgOArcherCard": "Axethrower / Berserker",
-    "sgHPeasantCard": "Peasant",
-    "sgOPeasantCard": "Peon",
-    "sgHumanBldWdnCard": "Human Basic Build Menu",
-    "sgOrcBldWdnCard": "Orc Basic Build Menu",
-    "sgHumanBldStnCard": "Human Advanced Build Menu",
-    "sgOrcBldStnCard": "Orc Advanced Build Menu",
-    "sgHWizardCard": "Mage",
-    "sgOWizardCard": "Death Knight",
-    "sgHKnightCard": "Knight",
-    "sgOKnightCard": "Ogre",
-    "sgHPaladinCard": "Paladin",
-    "sgOOgreMageCard": "Ogre Mage",
-    "sgOChogalCard": "Cho'gall",
-    "sgHTankerCard": "Human Oil Tanker",
-    "sgOTankerCard": "Orc Oil Tanker",
-    "sgHSubCard": "Gnomish Submarine",
-    "sgOSubCard": "Giant Turtle",
-    "sgHDestroyerCard": "Destroyer / Battleship",
-    "sgODestroyerCard": "Troll Destroyer / Juggernaut",
-    "sgHTransportCard": "Human Transport",
-    "sgOTransportCard": "Orc Transport",
-    "sgHFlyerCard": "Gnomish Flying Machine",
-    "sgOBalloonCard": "Goblin Zeppelin",
-    "sgHShipyardCard": "Human Shipyard",
-    "sgOShipyardCard": "Orc Shipyard",
-    "sgHFoundryCard": "Human Foundry",
-    "sgOFoundryCard": "Orc Foundry",
-    "sgHMillCard": "Elven Lumber Mill",
-    "sgOMillCard": "Troll Lumber Mill",
-    "sgHSmithCard": "Human Blacksmith",
-    "sgOSmithCard": "Orc Blacksmith",
-    "sgHTownHallCard": "Town Hall / Keep / Castle",
-    "sgOTownHallCard": "Great Hall / Stronghold / Fortress",
-    "sgHAviaryCard": "Gryphon Aviary",
-    "sgOAviaryCard": "Dragon Roost",
-    "sgHInventerCard": "Gnomish Inventor",
-    "sgOInventerCard": "Goblin Alchemist",
-    "sgHBarracksCard": "Human Barracks",
-    "sgOBarracksCard": "Orc Barracks",
-    "sgHTowerCard": "Human Guard / Cannon Tower",
-    "sgOTowerCard": "Orc Guard / Cannon Tower",
-    "sgHWTowerCard": "Mage Tower",
-    "sgOWTowerCard": "Temple of the Damned",
-    "sgHChurchCard": "Church",
-    "sgOChurchCard": "Altar of Storms",
-    "sgCancelTargetCard": "Cancel Targeting",
-    "sgCancelPlaceCard": "Cancel Placement",
-    "sgCancelBuildCard": "Cancel Construction / Upgrade / Training",
-    "sgHGenericCard": "Human Generic Group",
-    "sgOGenericCard": "Orc Generic Group",
-    "paddata": "Padding / Shared Cancel Record",
-}
+
 
 
 BUILDING_TOKENS = (
@@ -678,25 +616,14 @@ class CardDatabase:
         ]
 
     def friendly(self, array_name: str) -> str:
-        return FRIENDLY_NAMES.get(array_name, array_name)
+        return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", array_name)
 
     def faction(self, array_name: str) -> str:
-        if array_name.startswith(("sgH", "sgHuman")):
-            return "Human"
-        if array_name.startswith(("sgO", "sgOrc")):
-            return "Orc"
-        return "Shared"
+        value = self.reference.get("metadata", {}).get(array_name, {}).get("race", "Any")
+        return "Shared" if value == "Any" else value
 
     def category(self, array_name: str) -> str:
-        if array_name.startswith("sgCancel") or array_name == "paddata":
-            return "Cancel / Special"
-        if "BldWdn" in array_name or "BldStn" in array_name:
-            return "Build Menus"
-        if any(token in array_name for token in BUILDING_TOKENS):
-            return "Buildings"
-        if "Generic" in array_name:
-            return "Generic / Group"
-        return "Units"
+        return self.reference.get("metadata", {}).get(array_name, {}).get("category", "Units")
 
     def all_unique_rvas(self) -> list[int]:
         return sorted(self.reverse)
@@ -715,7 +642,7 @@ def classify_source_action(source_row: list[str]) -> str:
     visibility = str(source_row[2]) if len(source_row) > 2 else ""
     text = f"{action} {visibility}".lower()
 
-    if action == "bldg_build_man":
+    if action == "Train Unit":
         return "Unit Training"
     if "upgrade" in text or "research" in text:
         return "Upgrade / Research"
@@ -981,8 +908,8 @@ class CommandCardEditor(tk.Tk):
         self.minsize(1180, 720)
 
         app_dir = Path(__file__).resolve().parent
-        self.mapping_path = app_dir / "War2_Remaster_Command_Cards_Final.json"
-        self.reference_path = app_dir / "War2_OLDSB_Card_Reference.json"
+        self.mapping_path = app_dir / "card_data" / "War2_Remaster_Command_Cards_Final.json"
+        self.reference_path = app_dir / "card_data" / "War2_Card_Reference.json"
 
         if not self.mapping_path.exists() or not self.reference_path.exists():
             messagebox.showerror(
@@ -2600,7 +2527,7 @@ class CommandCardEditor(tk.Tk):
             if (
                 written
                 and self.auto_training_compat_var.get()
-                and source_action == "bldg_build_man"
+                and source_action == "Train Unit"
                 and mode in {CLONE_MODES[0], CLONE_MODES[1], CLONE_MODES[3]}
             ):
                 compatibility_enabled = self.enable_training_compatibility(

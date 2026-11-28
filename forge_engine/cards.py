@@ -1392,7 +1392,7 @@ class RuntimeCards:
 class CardService:
     def __init__(self, root: Path):
         mapping = root / "card_data" / "War2_Remaster_Command_Cards_Final.json"
-        reference = root / "card_data" / "War2_OLDSB_Card_Reference.json"
+        reference = root / "card_data" / "War2_Card_Reference.json"
         self.process = backend.ProcessMemory()
         self.database = backend.CardDatabase(mapping, reference)
         self.runtime: RuntimeCards | None = None
